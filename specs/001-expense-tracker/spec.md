@@ -84,9 +84,10 @@ I need to remove incorrectly entered or duplicate expenses to maintain accurate 
 ### Functional Requirements
 
 - **FR-001**: System MUST allow users to create new expense records with amount, date, category, and description fields
-- **FR-002**: System MUST validate that expense amounts are positive numbers with appropriate decimal precision
-- **FR-003**: System MUST provide a predefined list of expense categories (Food, Transportation, Entertainment, Utilities, Shopping, Healthcare, Other)
-- **FR-004**: System MUST persist all expense data locally without requiring user authentication
+- **FR-001a**: System MUST accept future dates but display them with visual indicators to distinguish from past expenses
+- **FR-002**: System MUST validate that expense amounts are positive numbers with exactly two decimal places (standard rounding) and not exceed $99,999.99
+- **FR-003**: System MUST provide a predefined list of expense categories (Food, Transportation, Entertainment, Utilities, Shopping, Healthcare, Other) and require category selection for all expenses
+- **FR-004**: System MUST persist all expense data in browser localStorage without requiring user authentication
 - **FR-005**: System MUST display expenses in reverse chronological order (newest first) in the expense list
 - **FR-006**: System MUST calculate and display monthly spending totals on the dashboard
 - **FR-007**: System MUST show category-wise spending breakdown on the dashboard
@@ -99,6 +100,16 @@ I need to remove incorrectly entered or duplicate expenses to maintain accurate 
 ### Key Entities *(include if feature involves data)*
 
 - **Expense**: Represents a single spending transaction with attributes: unique ID, amount (decimal), date, category (from predefined list), description (optional text), creation timestamp
+
+## Clarifications
+
+### Session 2025-10-20
+
+- Q: What decimal precision should be used for monetary amounts? → A: Two decimal places with standard rounding
+- Q: How should expenses with future dates be handled? → A: Allow future dates but show visual indicator
+- Q: What is the maximum amount limit for expense entries? → A: $99,999.99 maximum
+- Q: How should expenses without a selected category be handled? → A: Block submission with validation error requiring category selection
+- Q: What storage mechanism should be used for local persistence? → A: Browser localStorage for persistent data across sessions
 
 ## Success Criteria *(mandatory)*
 
