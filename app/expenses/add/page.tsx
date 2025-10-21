@@ -206,16 +206,22 @@ export default function AddExpensePage() {
       <div className="mt-6 flex justify-center space-x-4 text-sm">
         <Link
           href="/expenses"
-          className="text-blue-600 hover:text-blue-800 transition-colors"
+          className="text-blue-600 hover:text-blue-800 transition-colors flex items-center"
         >
-          ← Back to Expenses
+          <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          </svg>
+          View All Expenses
         </Link>
         <span className="text-gray-300">|</span>
         <Link
           href="/"
-          className="text-blue-600 hover:text-blue-800 transition-colors"
+          className="text-blue-600 hover:text-blue-800 transition-colors flex items-center"
         >
-          Dashboard →
+          Dashboard
+          <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
         </Link>
       </div>
     </div>

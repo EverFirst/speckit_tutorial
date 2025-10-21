@@ -76,14 +76,14 @@
 
 ### Implementation for User Story 2
 
-- [ ] T023 [P] [US2] Create ExpenseCard component in src/components/ui/ExpenseCard.tsx
-- [ ] T024 [P] [US2] Create EmptyState component in src/components/ui/EmptyState.tsx
-- [ ] T025 [US2] Create ExpenseList component in src/components/ui/ExpenseList.tsx
-- [ ] T026 [US2] Implement getExpenses operation in src/server/services/expenseService.ts
-- [ ] T027 [US2] Build expense list page in app/expenses/page.tsx
-- [ ] T028 [US2] Add sorting logic for reverse chronological order
-- [ ] T029 [US2] Add loading states and error handling for expense list
-- [ ] T030 [US2] Add navigation links between add and list pages
+- [x] T023 [P] [US2] Create ExpenseCard component in src/components/ui/ExpenseCard.tsx
+- [x] T024 [P] [US2] Create EmptyState component in src/components/ui/EmptyState.tsx
+- [x] T025 [US2] Create ExpenseList component in src/components/ui/ExpenseList.tsx
+- [x] T026 [US2] Implement getExpenses operation in src/server/services/expenseService.ts
+- [x] T027 [US2] Build expense list page in app/expenses/page.tsx
+- [x] T028 [US2] Add sorting logic for reverse chronological order
+- [x] T029 [US2] Add loading states and error handling for expense list
+- [x] T030 [US2] Add navigation links between add and list pages
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
 
