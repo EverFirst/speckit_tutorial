@@ -35,11 +35,11 @@
 - [x] T005 [P] Create Expense interface and ExpenseCategory enum in src/types/expense.ts
 - [x] T006 [P] Create ExpenseFormData and ExpenseSummary interfaces in src/types/expense.ts
 - [x] T007 [P] Create ExpenseStorageData interface in src/types/expense.ts
-- [ ] T008 Implement localStorage utility functions in src/utils/storage.ts
-- [ ] T009 [P] Create Zod validation schemas in src/server/models/ValidationSchemas.ts
-- [ ] T010 [P] Create base error classes (ValidationError, StorageError, NotFoundError) in src/utils/errors.ts
-- [ ] T011 Create useLocalStorage generic hook in src/hooks/useLocalStorage.ts
-- [ ] T012 Create UUID generation utility in src/utils/uuid.ts
+- [x] T008 Implement localStorage utility functions in src/utils/storage.ts
+- [x] T009 [P] Create Zod validation schemas in src/server/models/ValidationSchemas.ts
+- [x] T010 [P] Create base error classes (ValidationError, StorageError, NotFoundError) in src/utils/errors.ts
+- [x] T011 Create useLocalStorage generic hook in src/hooks/useLocalStorage.ts
+- [x] T012 Create UUID generation utility in src/utils/uuid.ts
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
