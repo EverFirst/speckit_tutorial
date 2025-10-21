@@ -137,18 +137,18 @@
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T049 [P] Create PageLayout component in src/components/layout/PageLayout.tsx
-- [ ] T050 [P] Create Navigation component in src/components/layout/Navigation.tsx
-- [ ] T051 [P] Create Header component in src/components/layout/Header.tsx
-- [ ] T052 Update home page to redirect to dashboard in app/page.tsx
-- [ ] T053 Add consistent navigation between all pages
-- [ ] T054 [P] Add currency formatting utility in src/utils/currency.ts
-- [ ] T055 [P] Add date formatting utility in src/utils/date.ts
-- [ ] T056 [P] Create ErrorBoundary component in src/components/ui/ErrorBoundary.tsx
-- [ ] T057 Add error boundaries to all main pages
-- [ ] T058 Optimize localStorage operations for performance
-- [ ] T059 Add data validation on localStorage read operations
-- [ ] T060 Run final validation against success criteria from spec.md
+- [x] T049 [P] Create PageLayout component in src/components/layout/PageLayout.tsx
+- [x] T050 [P] Create Navigation component in src/components/layout/Navigation.tsx
+- [x] T051 [P] Create Header component in src/components/layout/Header.tsx
+- [x] T052 Update home page to redirect to dashboard in app/page.tsx
+- [x] T053 Add consistent navigation between all pages
+- [x] T054 [P] Add currency formatting utility in src/utils/currency.ts
+- [x] T055 [P] Add date formatting utility in src/utils/date.ts
+- [x] T056 [P] Create ErrorBoundary component in src/components/ui/ErrorBoundary.tsx
+- [x] T057 Add error boundaries to all main pages
+- [x] T058 Optimize localStorage operations for performance
+- [x] T059 Add data validation on localStorage read operations
+- [x] T060 Run final validation against success criteria from spec.md
 
 ---
 

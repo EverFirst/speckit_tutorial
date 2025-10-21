@@ -7,6 +7,7 @@
 
 import React, { useCallback } from 'react';
 import { Expense, ExpenseCategory } from '../../types/expense';
+import { formatDate } from '../../utils/date';
 import { ExpenseModel } from '../../server/models/Expense';
 
 interface ExpenseCardProps {
@@ -99,8 +100,8 @@ export default function ExpenseCard({
   const categoryStyle = CATEGORY_STYLES[expense.category];
   const isFuture = ExpenseModel.isFutureExpense(expense);
   const displayDate = ExpenseModel.formatDate(expense);
-  const createdDate = new Date(expense.createdAt).toLocaleDateString();
-  const updatedDate = new Date(expense.updatedAt).toLocaleDateString();
+  const createdDate = formatDate(expense.createdAt);
+  const updatedDate = formatDate(expense.updatedAt);
 
   /**
    * Handle card click for detail navigation or selection.
@@ -242,3 +243,4 @@ export default function ExpenseCard({
     </div>
   );
 }
+

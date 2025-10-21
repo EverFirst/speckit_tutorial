@@ -5,6 +5,7 @@ import { ExpenseSummary, ExpenseCategory } from '@/src/types/expense';
 import CategoryBreakdown from './CategoryBreakdown';
 import ExpenseCard from './ExpenseCard';
 import LoadingSpinner from './LoadingSpinner';
+import { formatCurrency } from '@/src/utils/currency';
 
 /**
  * Props for DashboardSummary component
@@ -61,15 +62,13 @@ const DashboardSummary = memo(function DashboardSummary({
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Spending</p>
-              <p className="text-2xl font-bold text-gray-900">
-                ${summary.totalAmount.toFixed(2)}
-              </p>
+              <p className="text-2xl font-bold text-gray-900">{formatCurrency(summary.totalAmount)}</p>
               <p className="text-sm text-gray-500 mt-1">
                 {summary.expenseCount} {summary.expenseCount === 1 ? 'expense' : 'expenses'}
               </p>
             </div>
             <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-              <span className="text-2xl">üí∞</span>
+              <span className="text-2xl">?í∞</span>
             </div>
           </div>
         </div>
@@ -79,15 +78,13 @@ const DashboardSummary = memo(function DashboardSummary({
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">This Month</p>
-              <p className="text-2xl font-bold text-gray-900">
-                ${summary.monthlyTotal.toFixed(2)}
-              </p>
+              <p className="text-2xl font-bold text-gray-900">{formatCurrency(summary.monthlyTotal)}</p>
               <p className="text-sm text-gray-500 mt-1">
                 {monthlyVsTotalRatio.toFixed(1)}% of total
               </p>
             </div>
             <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-              <span className="text-2xl">üìÖ</span>
+              <span className="text-2xl">?ìÖ</span>
             </div>
           </div>
         </div>
@@ -97,15 +94,13 @@ const DashboardSummary = memo(function DashboardSummary({
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Average per Expense</p>
-              <p className="text-2xl font-bold text-gray-900">
-                ${averagePerExpense.toFixed(2)}
-              </p>
+              <p className="text-2xl font-bold text-gray-900">{formatCurrency(averagePerExpense)}</p>
               <p className="text-sm text-gray-500 mt-1">
                 Across all categories
               </p>
             </div>
             <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-              <span className="text-2xl">üìä</span>
+              <span className="text-2xl">?ìä</span>
             </div>
           </div>
         </div>
@@ -164,7 +159,7 @@ const DashboardSummary = memo(function DashboardSummary({
             </div>
           ) : (
             <div className="text-center py-8">
-              <span className="text-4xl mb-2 block">üìù</span>
+              <span className="text-4xl mb-2 block">?ìù</span>
               <p className="text-gray-500 mb-2">No expenses yet</p>
               <p className="text-sm text-gray-400">
                 Add your first expense to get started
@@ -203,7 +198,7 @@ const DashboardSummary = memo(function DashboardSummary({
       {/* Empty State Call to Action */}
       {summary.expenseCount === 0 && (
         <div className="bg-blue-50 border border-blue-200 p-6 rounded-lg text-center">
-          <span className="text-4xl mb-3 block">üöÄ</span>
+          <span className="text-4xl mb-3 block">&#128200;</span>
           <h4 className="text-lg font-semibold text-blue-900 mb-2">
             Ready to start tracking?
           </h4>
@@ -223,3 +218,7 @@ const DashboardSummary = memo(function DashboardSummary({
 });
 
 export default DashboardSummary;
+
+
+
+

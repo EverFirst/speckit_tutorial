@@ -9,6 +9,16 @@ import { validateStorageData } from '../server/models/ValidationSchemas';
 
 export const EXPENSES_UPDATED_EVENT = 'expenses:updated' as const;
 
+let storageCache: ExpenseStorageData | null = null;
+let storageCacheRaw: string | null = null;
+
+function cloneStorageData(data: ExpenseStorageData): ExpenseStorageData {
+  return {
+    ...data,
+    expenses: data.expenses.map((expense) => ({ ...expense }))
+  };
+}
+
 /**
  * Configuration for localStorage operations
  */
@@ -100,7 +110,7 @@ export function initializeStorage(): ExpenseStorageData {
 
   try {
     setStorageData(defaultData);
-    return defaultData;
+    return cloneStorageData(storageCache ?? defaultData);
   } catch (error) {
     throw new StorageError(
       'Failed to initialize storage',
@@ -128,11 +138,13 @@ export function getStorageData(): ExpenseStorageData {
     const rawData = localStorage.getItem(STORAGE_CONFIG.EXPENSE_DATA_KEY);
 
     if (!rawData) {
-      // No data exists, initialize with defaults
       return initializeStorage();
     }
 
-    // Parse JSON data
+    if (storageCache && storageCacheRaw === rawData) {
+      return cloneStorageData(storageCache);
+    }
+
     let parsedData: unknown;
     try {
       parsedData = JSON.parse(rawData);
@@ -145,18 +157,24 @@ export function getStorageData(): ExpenseStorageData {
       );
     }
 
-    // Validate data structure
     const validationResult = validateStorageData(parsedData);
     if (!validationResult.success) {
-      throw new DataCorruptionError(
-        'Invalid storage data structure',
-        'ExpenseStorageData',
-        parsedData,
-        'getStorageData'
-      );
+      console.warn('Invalid storage data detected. Resetting to defaults.', validationResult.error);
+      return initializeStorage();
     }
 
-    return validationResult.data;
+    const sanitizedData = validationResult.data;
+    const sanitizedString = JSON.stringify(sanitizedData);
+
+    if (sanitizedString !== rawData) {
+      setStorageData(sanitizedData);
+      return cloneStorageData(sanitizedData);
+    }
+
+    storageCache = cloneStorageData(sanitizedData);
+    storageCacheRaw = rawData;
+
+    return cloneStorageData(sanitizedData);
   } catch (error) {
     if (error instanceof StorageError || error instanceof DataCorruptionError) {
       throw error;
@@ -218,6 +236,9 @@ export function setStorageData(data: ExpenseStorageData): void {
     }
 
     localStorage.setItem(STORAGE_CONFIG.EXPENSE_DATA_KEY, serializedData);
+
+    storageCache = cloneStorageData(dataToStore);
+    storageCacheRaw = serializedData;
 
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent(EXPENSES_UPDATED_EVENT, {
@@ -359,6 +380,9 @@ export function clearAllData(): void {
       localStorage.removeItem(backupKey);
     });
 
+    storageCache = null;
+    storageCacheRaw = null;
+
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent(EXPENSES_UPDATED_EVENT, {
         detail: { lastUpdated: new Date().toISOString() }
@@ -434,4 +458,16 @@ export function importData(jsonData: string, mergeMode: 'replace' | 'merge' = 'r
     );
   }
 }
+
+
+
+
+
+
+
+
+
+
+
+
 

@@ -5,6 +5,8 @@
 
 import { Expense, ExpenseCategory, ExpenseFormData } from '../../types/expense';
 import { generateUUID } from '../../utils/uuid';
+import { formatCurrency } from '../../utils/currency';
+import { formatDate as formatDateUtil } from '../../utils/date';
 import { validateExpenseFormData } from './ValidationSchemas';
 import { ValidationError, ValidationErrorCodes } from '../../utils/errors';
 
@@ -184,7 +186,7 @@ export class ExpenseModel {
    * @returns Formatted amount string (e.g., "$123.45")
    */
   static formatAmount(expense: Expense): string {
-    return `$${expense.amount.toFixed(2)}`;
+    return formatCurrency(expense.amount);
   }
 
   /**
@@ -195,8 +197,8 @@ export class ExpenseModel {
    * @returns Formatted date string
    */
   static formatDate(expense: Expense, locale: string = 'en-US'): string {
-    const date = new Date(expense.date);
-    return date.toLocaleDateString(locale, {
+    return formatDateUtil(expense.date, {
+      locale,
       year: 'numeric',
       month: 'short',
       day: 'numeric'
@@ -305,3 +307,17 @@ export class ExpenseModel {
     return expenses.reduce((total, expense) => total + expense.amount, 0);
   }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+

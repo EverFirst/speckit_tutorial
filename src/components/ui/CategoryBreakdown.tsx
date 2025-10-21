@@ -2,6 +2,7 @@
 
 import { useMemo, memo } from 'react';
 import { ExpenseCategory } from '@/src/types/expense';
+import { formatCurrency } from '@/src/utils/currency';
 
 /**
  * Props for CategoryBreakdown component
@@ -115,8 +116,7 @@ const CategoryBreakdown = memo(function CategoryBreakdown({
 
             <div className="flex items-center space-x-2">
               {/* Amount */}
-              <span className="font-semibold text-gray-900">
-                ${amount.toFixed(2)}
+              <span className="font-semibold text-gray-900">{formatCurrency(amount)}
               </span>
 
               {/* Percentage (if enabled) */}
@@ -135,7 +135,7 @@ const CategoryBreakdown = memo(function CategoryBreakdown({
         <div className="flex items-center justify-between font-semibold text-gray-900">
           <span>Total</span>
           <div className="flex items-center space-x-2">
-            <span>${total.toFixed(2)}</span>
+            <span>{formatCurrency(total)}</span>
             {showPercentages && (
               <span className="text-sm text-gray-500 min-w-[3rem] text-right">
                 100.0%
@@ -149,3 +149,5 @@ const CategoryBreakdown = memo(function CategoryBreakdown({
 });
 
 export default CategoryBreakdown;
+
+
