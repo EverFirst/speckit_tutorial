@@ -1,140 +1,136 @@
 /**
  * Expenses Page for Personal Expense Tracker
- * Main expenses list page with full expense management
+ * Main expenses list page with full expense management and delete workflow.
  */
 
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useExpenses } from '../../src/hooks/useExpenses';
 import { Expense } from '../../src/types/expense';
 import ExpenseList from '../../src/components/ui/ExpenseList';
+import { ExpenseModel } from '../../src/server/models/Expense';
 import { getUserFriendlyErrorMessage } from '../../src/utils/errors';
 
 export default function ExpensesPage() {
   const router = useRouter();
-  const { expenses, isLoading, error, deleteExpense, refresh } = useExpenses();
+  const {
+    expenses,
+    isLoading,
+    error,
+    deleteExpenseOptimistic,
+    refresh
+  } = useExpenses();
+
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [isDeleting, setIsDeleting] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [deletingExpenseId, setDeletingExpenseId] = useState<string | null>(null);
+  const successTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  /**
-   * Handles expense deletion
-   */
-  const handleDelete = useCallback(async (expense: Expense) => {
-    try {
-      setIsDeleting(expense.id);
-      setDeleteError(null);
-
-      // Confirm deletion
-      const confirmed = window.confirm(
-        `Are you sure you want to delete this expense?\n\n` +
-        `${expense.amount.toFixed(2)} for ${expense.category}\n` +
-        `${expense.description ? `"${expense.description}"` : ''}\n\n` +
-        `This action cannot be undone.`
-      );
-
-      if (!confirmed) {
-        setIsDeleting(null);
-        return;
+  useEffect(() => {
+    return () => {
+      if (successTimeoutRef.current) {
+        clearTimeout(successTimeoutRef.current);
       }
+    };
+  }, []);
 
-      await deleteExpense(expense.id);
-    } catch (error) {
-      console.error('Failed to delete expense:', error);
-      const userMessage = getUserFriendlyErrorMessage(error);
-      setDeleteError(userMessage);
+  const handleDelete = useCallback(async (expense: Expense) => {
+    setDeleteError(null);
+    setSuccessMessage(null);
+    setDeletingExpenseId(expense.id);
+
+    try {
+      await deleteExpenseOptimistic(expense.id);
+
+      const formattedAmount = ExpenseModel.formatAmount(expense);
+      const categoryName = ExpenseModel.getCategoryDisplayName(expense.category);
+      setSuccessMessage(`Deleted ${formattedAmount} in ${categoryName}.`);
+
+      if (successTimeoutRef.current) {
+        clearTimeout(successTimeoutRef.current);
+      }
+      successTimeoutRef.current = setTimeout(() => setSuccessMessage(null), 5000);
+    } catch (err) {
+      const friendlyMessage = getUserFriendlyErrorMessage(err);
+      setDeleteError(friendlyMessage);
+      throw err;
     } finally {
-      setIsDeleting(null);
+      setDeletingExpenseId(null);
     }
-  }, [deleteExpense]);
+  }, [deleteExpenseOptimistic]);
 
-  /**
-   * Handles edit navigation
-   */
   const handleEdit = useCallback((expense: Expense) => {
-    // For now, we'll navigate to add page
-    // In Phase 5, we'll create a proper edit page
     router.push(`/expenses/add?edit=${expense.id}`);
   }, [router]);
 
-  /**
-   * Handles add expense navigation
-   */
   const handleAddExpense = useCallback(() => {
     router.push('/expenses/add');
   }, [router]);
 
-  /**
-   * Handles retry on error
-   */
   const handleRetry = useCallback(() => {
     setDeleteError(null);
     refresh();
   }, [refresh]);
 
-  /**
-   * Clears delete error
-   */
   const clearDeleteError = useCallback(() => {
     setDeleteError(null);
   }, []);
 
+  const clearSuccessMessage = useCallback(() => {
+    setSuccessMessage(null);
+    if (successTimeoutRef.current) {
+      clearTimeout(successTimeoutRef.current);
+      successTimeoutRef.current = null;
+    }
+  }, []);
+
   return (
-    <div className="container max-w-4xl mx-auto py-8">
-      {/* Page header */}
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Expenses</h1>
-          <p className="text-gray-600 mt-1">
-            View and manage your expense records.
-          </p>
-        </div>
+    <div className="min-h-screen bg-gray-50 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl">
+        <header className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Expense History</h1>
+            <p className="mt-1 text-sm text-gray-600">
+              Review, filter, and manage all of your recorded expenses.
+            </p>
+          </div>
 
-        {/* Add expense button */}
-        <Link
-          href="/expenses/add"
-          className="btn btn-primary"
-        >
-          + Add Expense
-        </Link>
-      </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              onClick={handleAddExpense}
+              className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+            >
+              + Add Expense
+            </button>
+            <button
+              onClick={() => router.push('/')}
+              className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+            >
+              View Dashboard
+            </button>
+          </div>
+        </header>
 
-      {/* Navigation breadcrumb */}
-      <nav className="text-sm text-gray-500 mb-6">
-        <Link
-          href="/"
-          className="hover:text-gray-700 transition-colors"
-        >
-          Dashboard
-        </Link>
-        <span className="mx-2">→</span>
-        <span className="text-gray-900 font-medium">Expenses</span>
-      </nav>
-
-      {/* Delete error message */}
-      {deleteError && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-          <div className="flex items-center">
-            <div className="flex-shrink-0">
-              <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-              </svg>
-            </div>
-            <div className="ml-3">
-              <p className="text-sm font-medium text-red-800">
-                Failed to delete expense
-              </p>
-              <p className="text-sm text-red-700 mt-1">
-                {deleteError}
-              </p>
-            </div>
-            <div className="ml-auto">
+        {deleteError && (
+          <div className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4">
+            <div className="flex items-start">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 text-red-600">
+                <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-.707-4.707a1 1 0 001.414 0L11 12.414l.293.293a1 1 0 001.414-1.414L11.414 11l1.293-1.293a1 1 0 00-1.414-1.414L11 9.586 10.707 9.293a1 1 0 00-1.414 1.414L9.586 11 8.293 12.293a1 1 0 001.414 1.414L10 12.414l.293.293z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <div className="ml-3">
+                <p className="text-sm font-medium text-red-800">Failed to delete expense</p>
+                <p className="mt-1 text-sm text-red-700">{deleteError}</p>
+              </div>
               <button
                 type="button"
                 onClick={clearDeleteError}
-                className="text-red-400 hover:text-red-600"
+                className="ml-auto text-red-400 transition-colors hover:text-red-600"
+                aria-label="Dismiss delete error"
               >
                 <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -142,69 +138,85 @@ export default function ExpensesPage() {
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Expense list */}
-      <ExpenseList
-        expenses={expenses}
-        isLoading={isLoading}
-        error={error}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
-        onRetry={handleRetry}
-        onAddExpense={handleAddExpense}
-        showActions={true}
-        enableFilters={true}
-      />
-
-      {/* Statistics summary */}
-      {expenses.length > 0 && (
-        <div className="mt-8 bg-gray-50 rounded-lg p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-3">
-            Quick Stats
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-            <div>
-              <span className="text-gray-600">Total Expenses:</span>
-              <span className="font-semibold text-gray-900 ml-2">
-                {expenses.length}
-              </span>
-            </div>
-            <div>
-              <span className="text-gray-600">Total Amount:</span>
-              <span className="font-semibold text-gray-900 ml-2">
-                ${expenses.reduce((sum, exp) => sum + exp.amount, 0).toFixed(2)}
-              </span>
-            </div>
-            <div>
-              <span className="text-gray-600">Latest:</span>
-              <span className="font-semibold text-gray-900 ml-2">
-                {expenses.length > 0
-                  ? new Date(Math.max(...expenses.map(e => new Date(e.createdAt).getTime()))).toLocaleDateString()
-                  : 'N/A'
-                }
-              </span>
+        {successMessage && (
+          <div className="mb-6 rounded-lg border border-green-200 bg-green-50 p-4">
+            <div className="flex items-start">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-600">
+                <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <div className="ml-3">
+                <p className="text-sm font-medium text-green-800">{successMessage}</p>
+              </div>
+              <button
+                type="button"
+                onClick={clearSuccessMessage}
+                className="ml-auto text-green-400 transition-colors hover:text-green-600"
+                aria-label="Dismiss success message"
+              >
+                <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
+              </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Quick links */}
-      <div className="mt-6 flex justify-center space-x-4 text-sm">
-        <Link
-          href="/expenses/add"
-          className="text-blue-600 hover:text-blue-800 transition-colors"
-        >
-          + Add New Expense
-        </Link>
-        <span className="text-gray-300">|</span>
-        <Link
-          href="/"
-          className="text-blue-600 hover:text-blue-800 transition-colors"
-        >
-          Dashboard →
-        </Link>
+        <ExpenseList
+          expenses={expenses}
+          isLoading={isLoading}
+          error={error}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
+          onRetry={handleRetry}
+          onAddExpense={handleAddExpense}
+          showActions
+          enableFilters
+          deletingExpenseId={deletingExpenseId}
+        />
+
+        {expenses.length > 0 && (
+          <div className="mt-8 rounded-lg bg-gray-50 p-6">
+            <h3 className="mb-3 text-lg font-semibold text-gray-900">Quick Stats</h3>
+            <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
+              <div>
+                <span className="text-gray-600">Total Expenses:</span>
+                <span className="ml-2 font-semibold text-gray-900">{expenses.length}</span>
+              </div>
+              <div>
+                <span className="text-gray-600">Total Amount:</span>
+                <span className="ml-2 font-semibold text-gray-900">
+                  ${expenses.reduce((sum, exp) => sum + exp.amount, 0).toFixed(2)}
+                </span>
+              </div>
+              <div>
+                <span className="text-gray-600">Most Recent:</span>
+                <span className="ml-2 font-semibold text-gray-900">
+                  {new Date(Math.max(...expenses.map((exp) => new Date(exp.createdAt).getTime()))).toLocaleDateString()}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-6 flex justify-center space-x-4 text-sm">
+          <Link
+            href="/expenses/add"
+            className="text-blue-600 transition-colors hover:text-blue-800"
+          >
+            + Add Another Expense
+          </Link>
+          <span className="text-gray-300">|</span>
+          <Link
+            href="/"
+            className="text-blue-600 transition-colors hover:text-blue-800"
+          >
+            Back to Dashboard
+          </Link>
+        </div>
       </div>
     </div>
   );

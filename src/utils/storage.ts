@@ -7,6 +7,8 @@ import { ExpenseStorageData } from '../types/expense';
 import { StorageError, DataCorruptionError, StorageErrorCodes } from './errors';
 import { validateStorageData } from '../server/models/ValidationSchemas';
 
+export const EXPENSES_UPDATED_EVENT = 'expenses:updated' as const;
+
 /**
  * Configuration for localStorage operations
  */
@@ -216,6 +218,12 @@ export function setStorageData(data: ExpenseStorageData): void {
     }
 
     localStorage.setItem(STORAGE_CONFIG.EXPENSE_DATA_KEY, serializedData);
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent(EXPENSES_UPDATED_EVENT, {
+        detail: { lastUpdated: dataToStore.lastUpdated }
+      }));
+    }
   } catch (error) {
     if (error instanceof StorageError) {
       throw error;
@@ -350,6 +358,12 @@ export function clearAllData(): void {
     backups.forEach(backupKey => {
       localStorage.removeItem(backupKey);
     });
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent(EXPENSES_UPDATED_EVENT, {
+        detail: { lastUpdated: new Date().toISOString() }
+      }));
+    }
   } catch (error) {
     throw new StorageError(
       'Failed to clear data',
@@ -414,8 +428,10 @@ export function importData(jsonData: string, mergeMode: 'replace' | 'merge' = 'r
     throw new StorageError(
       'Failed to import data',
       StorageErrorCodes.DESERIALIZATION_FAILED,
+
       undefined,
       'importData'
     );
   }
 }
+

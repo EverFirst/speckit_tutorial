@@ -1,12 +1,12 @@
 /**
  * ExpenseCard component for Personal Expense Tracker
- * Displays individual expense information in a card format
+ * Displays individual expense information in a card format with optional actions.
  */
 
 'use client';
 
-import React, { useState, useCallback } from 'react';
-import { Expense } from '../../types/expense';
+import React, { useCallback } from 'react';
+import { Expense, ExpenseCategory } from '../../types/expense';
 import { ExpenseModel } from '../../server/models/Expense';
 
 interface ExpenseCardProps {
@@ -22,22 +22,69 @@ interface ExpenseCardProps {
   showActions?: boolean;
   /** Whether card is currently selected */
   isSelected?: boolean;
-  /** CSS class name */
+  /** Whether the expense is in a deleting state */
+  isDeleting?: boolean;
+  /** Additional CSS classes */
   className?: string;
 }
 
-/**
- * Category configuration with icons and colors
- */
-const CATEGORY_CONFIG = {
-  FOOD: { icon: '🍽️', color: 'text-orange-600', bgColor: 'bg-orange-50' },
-  TRANSPORTATION: { icon: '🚗', color: 'text-blue-600', bgColor: 'bg-blue-50' },
-  ENTERTAINMENT: { icon: '🎬', color: 'text-purple-600', bgColor: 'bg-purple-50' },
-  UTILITIES: { icon: '⚡', color: 'text-yellow-600', bgColor: 'bg-yellow-50' },
-  SHOPPING: { icon: '🛍️', color: 'text-pink-600', bgColor: 'bg-pink-50' },
-  HEALTHCARE: { icon: '🏥', color: 'text-green-600', bgColor: 'bg-green-50' },
-  OTHER: { icon: '📦', color: 'text-gray-600', bgColor: 'bg-gray-50' }
+interface CategoryStyle {
+  label: string;
+  textClass: string;
+  badgeClass: string;
+  highlightClass: string;
+}
+
+const CATEGORY_STYLES: Record<ExpenseCategory, CategoryStyle> = {
+  [ExpenseCategory.FOOD]: {
+    label: 'Food & Dining',
+    textClass: 'text-orange-600',
+    badgeClass: 'bg-orange-50',
+    highlightClass: 'bg-orange-500'
+  },
+  [ExpenseCategory.TRANSPORTATION]: {
+    label: 'Transportation',
+    textClass: 'text-blue-600',
+    badgeClass: 'bg-blue-50',
+    highlightClass: 'bg-blue-500'
+  },
+  [ExpenseCategory.ENTERTAINMENT]: {
+    label: 'Entertainment',
+    textClass: 'text-purple-600',
+    badgeClass: 'bg-purple-50',
+    highlightClass: 'bg-purple-500'
+  },
+  [ExpenseCategory.UTILITIES]: {
+    label: 'Utilities',
+    textClass: 'text-yellow-600',
+    badgeClass: 'bg-yellow-50',
+    highlightClass: 'bg-yellow-500'
+  },
+  [ExpenseCategory.SHOPPING]: {
+    label: 'Shopping',
+    textClass: 'text-pink-600',
+    badgeClass: 'bg-pink-50',
+    highlightClass: 'bg-pink-500'
+  },
+  [ExpenseCategory.HEALTHCARE]: {
+    label: 'Healthcare',
+    textClass: 'text-green-600',
+    badgeClass: 'bg-green-50',
+    highlightClass: 'bg-green-500'
+  },
+  [ExpenseCategory.OTHER]: {
+    label: 'Other',
+    textClass: 'text-gray-600',
+    badgeClass: 'bg-gray-100',
+    highlightClass: 'bg-gray-500'
+  }
 };
+
+const separator = (
+  <span className="px-1 text-gray-300" aria-hidden="true">
+    |
+  </span>
+);
 
 export default function ExpenseCard({
   expense,
@@ -46,146 +93,116 @@ export default function ExpenseCard({
   onDelete,
   showActions = false,
   isSelected = false,
+  isDeleting = false,
   className = ''
 }: ExpenseCardProps) {
-  const [isDeleting, setIsDeleting] = useState(false);
+  const categoryStyle = CATEGORY_STYLES[expense.category];
+  const isFuture = ExpenseModel.isFutureExpense(expense);
+  const displayDate = ExpenseModel.formatDate(expense);
+  const createdDate = new Date(expense.createdAt).toLocaleDateString();
+  const updatedDate = new Date(expense.updatedAt).toLocaleDateString();
 
   /**
-   * Handles card click
+   * Handle card click for detail navigation or selection.
    */
   const handleCardClick = useCallback(() => {
     if (onClick && !isDeleting) {
       onClick(expense);
     }
-  }, [onClick, expense, isDeleting]);
+  }, [expense, isDeleting, onClick]);
 
   /**
-   * Handles edit button click
+   * Handle keyboard activation for accessibility.
    */
-  const handleEdit = useCallback((e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (onEdit) {
-      onEdit(expense);
+  const handleKeyDown = useCallback((event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!onClick || isDeleting) return;
+
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onClick(expense);
     }
-  }, [onEdit, expense]);
+  }, [expense, isDeleting, onClick]);
 
-  /**
-   * Handles delete button click
-   */
-  const handleDelete = useCallback((e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (onDelete) {
-      setIsDeleting(true);
-      onDelete(expense);
-      // Reset deleting state after a delay
-      setTimeout(() => setIsDeleting(false), 2000);
+  const handleEdit = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    onEdit?.(expense);
+  }, [expense, onEdit]);
+
+  const handleDelete = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    if (!isDeleting) {
+      onDelete?.(expense);
     }
-  }, [onDelete, expense]);
-
-  // Get category configuration
-  const categoryConfig = CATEGORY_CONFIG[expense.category];
-
-  // Check if expense is in the future
-  const isFuture = ExpenseModel.isFutureExpense(expense);
-
-  // Format dates
-  const expenseDate = ExpenseModel.formatDate(expense);
-  const createdDate = new Date(expense.createdAt).toLocaleDateString();
+  }, [expense, isDeleting, onDelete]);
 
   return (
     <div
-      className={`
-        card transition-all duration-200 hover:shadow-md
-        ${onClick ? 'cursor-pointer hover:bg-gray-50' : ''}
-        ${isSelected ? 'ring-2 ring-blue-500 border-blue-300' : ''}
-        ${isDeleting ? 'opacity-50 pointer-events-none' : ''}
-        ${className}
-      `}
+      className={`card transition-all duration-200 ${onClick ? 'cursor-pointer hover:bg-gray-50' : ''} ${
+        isSelected ? 'ring-2 ring-blue-500 border-blue-300' : ''
+      } ${isDeleting ? 'opacity-70 pointer-events-none' : ''} ${className}`}
       onClick={handleCardClick}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
-      onKeyDown={(e) => {
-        if (onClick && (e.key === 'Enter' || e.key === ' ')) {
-          e.preventDefault();
-          handleCardClick();
-        }
-      }}
+      onKeyDown={handleKeyDown}
     >
-      {/* Main content */}
       <div className="flex items-start justify-between">
-        {/* Left side - Category and details */}
-        <div className="flex items-start space-x-3 flex-1">
-          {/* Category icon */}
-          <div className={`
-            w-10 h-10 rounded-lg flex items-center justify-center
-            ${categoryConfig.bgColor}
-          `}>
-            <span className="text-lg">{categoryConfig.icon}</span>
+        <div className="flex flex-1 items-start space-x-3">
+          <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${categoryStyle.badgeClass}`}>
+            <span className="text-sm font-semibold text-gray-700">
+              {categoryStyle.label.charAt(0)}
+            </span>
           </div>
 
-          {/* Expense details */}
-          <div className="flex-1 min-w-0">
-            {/* Amount and category */}
-            <div className="flex items-center justify-between mb-1">
-              <div className="flex items-center space-x-2">
-                <span className="text-lg font-semibold text-gray-900">
-                  {ExpenseModel.formatAmount(expense)}
+          <div className="min-w-0 flex-1">
+            <div className="mb-1 flex items-center justify-between">
+              <span className="text-lg font-semibold text-gray-900">
+                {ExpenseModel.formatAmount(expense)}
+              </span>
+              {isFuture && (
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
+                  Future
                 </span>
-                {isFuture && (
-                  <span
-                    className="text-amber-500 text-sm"
-                    title="Future expense"
-                    aria-label="This is a future expense"
-                  >
-                    ⚠️
-                  </span>
-                )}
-              </div>
+              )}
             </div>
 
-            {/* Category name */}
-            <div className="flex items-center space-x-2 mb-1">
-              <span className={`text-sm font-medium ${categoryConfig.color}`}>
-                {ExpenseModel.getCategoryDisplayName(expense.category)}
+            <div className="mb-1 flex items-center text-sm text-gray-600">
+              <span className={`font-medium ${categoryStyle.textClass}`}>
+                {categoryStyle.label}
               </span>
-              <span className="text-gray-400">•</span>
-              <span className="text-sm text-gray-600">
-                {expenseDate}
-              </span>
+              {separator}
+              <span>{displayDate}</span>
             </div>
 
-            {/* Description */}
             {expense.description && (
-              <p className="text-sm text-gray-600 line-clamp-2 mb-1">
+              <p className="mb-1 line-clamp-2 text-sm text-gray-600">
                 {expense.description}
               </p>
             )}
 
-            {/* Metadata */}
             <div className="flex items-center space-x-2 text-xs text-gray-500">
               <span>Added {createdDate}</span>
               {expense.updatedAt !== expense.createdAt && (
                 <>
-                  <span>•</span>
-                  <span>Updated {new Date(expense.updatedAt).toLocaleDateString()}</span>
+                  {separator}
+                  <span>Updated {updatedDate}</span>
                 </>
               )}
             </div>
           </div>
         </div>
 
-        {/* Right side - Actions */}
         {showActions && (
-          <div className="flex items-center space-x-1 ml-3">
+          <div className="ml-3 flex items-center space-x-1">
             {onEdit && (
               <button
                 type="button"
                 onClick={handleEdit}
-                className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                className="rounded-lg p-2 text-gray-400 transition-colors hover:bg-blue-50 hover:text-blue-600"
                 title="Edit expense"
                 aria-label="Edit expense"
+                disabled={isDeleting}
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                 </svg>
               </button>
@@ -195,18 +212,18 @@ export default function ExpenseCard({
               <button
                 type="button"
                 onClick={handleDelete}
-                className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                className="rounded-lg p-2 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600"
                 title="Delete expense"
                 aria-label="Delete expense"
                 disabled={isDeleting}
               >
                 {isDeleting ? (
-                  <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V2C5.373 2 2 5.373 2 10h2zm2 5.291A7.962 7.962 0 014 12H2c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                   </svg>
                 ) : (
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                   </svg>
                 )}
@@ -216,22 +233,12 @@ export default function ExpenseCard({
         )}
       </div>
 
-      {/* Amount highlight bar */}
-      <div className="mt-3 h-1 bg-gray-100 rounded-full overflow-hidden">
+      <div className="mt-3 h-1 rounded-full bg-gray-100">
         <div
-          className={`h-full transition-all duration-500 ${categoryConfig.color.replace('text-', 'bg-')}`}
-          style={{
-            width: `${Math.min((expense.amount / 1000) * 100, 100)}%`
-          }}
+          className={`h-full transition-all duration-500 ${categoryStyle.highlightClass}`}
+          style={{ width: `${Math.min((expense.amount / 1000) * 100, 100)}%` }}
         />
       </div>
-
-      {/* Future expense warning */}
-      {isFuture && (
-        <div className="mt-2 px-3 py-1 bg-amber-50 border border-amber-200 rounded text-xs text-amber-800">
-          ⚠️ This expense is scheduled for a future date
-        </div>
-      )}
     </div>
   );
 }

@@ -9,7 +9,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Expense, ExpenseFormData, ExpenseCategory, ExpenseSummary } from '../types/expense';
 import { ExpenseService } from '../server/services/expenseService';
 import { ExpenseModel } from '../server/models/Expense';
-import { StorageError, NotFoundError, ValidationError, getUserFriendlyErrorMessage } from '../utils/errors';
+import { EXPENSES_UPDATED_EVENT } from '../utils/storage';
 
 /**
  * Hook result interface
@@ -29,6 +29,8 @@ export interface UseExpensesResult {
   updateExpense: (id: string, formData: ExpenseFormData) => Promise<Expense>;
   /** Delete expense */
   deleteExpense: (id: string) => Promise<void>;
+  /** Delete expense with optimistic UI update */
+  deleteExpenseOptimistic: (id: string) => Promise<void>;
   /** Get expense by ID */
   getExpenseById: (id: string) => Promise<Expense | null>;
   /** Search expenses */
@@ -183,6 +185,35 @@ export function useExpenses(): UseExpensesResult {
   }, [expenses, updateSummary]);
 
   /**
+   * Deletes an expense with optimistic UI update
+   */
+  const deleteExpenseOptimistic = useCallback(async (id: string): Promise<void> => {
+    // Store original state for rollback
+    const originalExpenses = [...expenses];
+    const originalSummary = { ...summary };
+
+    try {
+      setError(null);
+
+      // Optimistically update UI immediately
+      const updatedExpenses = expenses.filter(expense => expense.id !== id);
+      setExpenses(updatedExpenses);
+      updateSummary(updatedExpenses);
+
+      // Perform actual deletion
+      await ExpenseService.deleteExpense(id);
+    } catch (err) {
+      // Rollback on error
+      setExpenses(originalExpenses);
+      setSummary(originalSummary);
+
+      const error = err as Error;
+      setError(error);
+      throw error;
+    }
+  }, [expenses, summary, updateSummary]);
+
+  /**
    * Gets expense by ID
    */
   const getExpenseById = useCallback(async (id: string): Promise<Expense | null> => {
@@ -217,6 +248,23 @@ export function useExpenses(): UseExpensesResult {
     setIsLoading(true);
     await loadExpenses();
     setIsLoading(false);
+  }, [loadExpenses]);
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    const handleExternalUpdate = () => {
+      void loadExpenses();
+    };
+
+    window.addEventListener(EXPENSES_UPDATED_EVENT, handleExternalUpdate);
+    window.addEventListener('storage', handleExternalUpdate);
+
+    return () => {
+      window.removeEventListener(EXPENSES_UPDATED_EVENT, handleExternalUpdate);
+      window.removeEventListener('storage', handleExternalUpdate);
+    };
   }, [loadExpenses]);
 
   /**
@@ -295,6 +343,7 @@ export function useExpenses(): UseExpensesResult {
     createExpense,
     updateExpense,
     deleteExpense,
+    deleteExpenseOptimistic,
     getExpenseById,
     searchExpenses,
     refresh,

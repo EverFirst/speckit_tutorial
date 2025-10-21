@@ -30,7 +30,7 @@
 
 **Purpose**: Core infrastructure that MUST be complete before ANY user story can be implemented
 
-**⚠️ CRITICAL**: No user story work can begin until this phase is complete
+**?�️ CRITICAL**: No user story work can begin until this phase is complete
 
 - [x] T005 [P] Create Expense interface and ExpenseCategory enum in src/types/expense.ts
 - [x] T006 [P] Create ExpenseFormData and ExpenseSummary interfaces in src/types/expense.ts
@@ -45,7 +45,7 @@
 
 ---
 
-## Phase 3: User Story 1 - Add New Expense (Priority: P1) 🎯 MVP
+## Phase 3: User Story 1 - Add New Expense (Priority: P1) ?�� MVP
 
 **Goal**: Allow users to quickly record expenses with amount, date, category, and description
 
@@ -120,14 +120,14 @@
 
 ### Implementation for User Story 4
 
-- [ ] T041 [P] [US4] Create ConfirmDialog component in src/components/ui/ConfirmDialog.tsx
-- [ ] T042 [US4] Implement deleteExpense operation in src/server/services/expenseService.ts
-- [ ] T043 [US4] Add delete action buttons to ExpenseCard component
-- [ ] T044 [US4] Add delete confirmation dialog to ExpenseList component
-- [ ] T045 [US4] Update useExpenses hook to include delete functionality
-- [ ] T046 [US4] Add optimistic UI updates for delete operations
-- [ ] T047 [US4] Update dashboard to refresh after expense deletion
-- [ ] T048 [US4] Add success feedback for delete operations
+- [x] T041 [P] [US4] Create ConfirmDialog component in src/components/ui/ConfirmDialog.tsx
+- [x] T042 [US4] Implement deleteExpense operation in src/server/services/expenseService.ts
+- [x] T043 [US4] Add delete action buttons to ExpenseCard component
+- [x] T044 [US4] Add delete confirmation dialog to ExpenseList component
+- [x] T045 [US4] Update useExpenses hook to include delete functionality
+- [x] T046 [US4] Add optimistic UI updates for delete operations
+- [x] T047 [US4] Update dashboard to refresh after expense deletion
+- [x] T048 [US4] Add success feedback for delete operations
 
 **Checkpoint**: All user stories should now be independently functional
 
@@ -160,7 +160,7 @@
 - **Foundational (Phase 2)**: Depends on Setup completion - BLOCKS all user stories
 - **User Stories (Phase 3-6)**: All depend on Foundational phase completion
   - User stories can then proceed in parallel (if staffed)
-  - Or sequentially in priority order (P1 → P2 → P3 → P4)
+  - Or sequentially in priority order (P1 ??P2 ??P3 ??P4)
 - **Polish (Phase 7)**: Depends on all desired user stories being complete
 
 ### User Story Dependencies
@@ -212,11 +212,11 @@ Task: "Create Expense model class in src/server/models/Expense.ts"
 
 ### Incremental Delivery
 
-1. Complete Setup + Foundational → Foundation ready
-2. Add User Story 1 → Test independently → Deploy/Demo (MVP!)
-3. Add User Story 2 → Test independently → Deploy/Demo
-4. Add User Story 3 → Test independently → Deploy/Demo
-5. Add User Story 4 → Test independently → Deploy/Demo
+1. Complete Setup + Foundational ??Foundation ready
+2. Add User Story 1 ??Test independently ??Deploy/Demo (MVP!)
+3. Add User Story 2 ??Test independently ??Deploy/Demo
+4. Add User Story 3 ??Test independently ??Deploy/Demo
+5. Add User Story 4 ??Test independently ??Deploy/Demo
 6. Each story adds value without breaking previous stories
 
 ### Parallel Team Strategy
