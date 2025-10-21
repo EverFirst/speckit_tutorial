@@ -97,16 +97,16 @@
 
 ### Implementation for User Story 3
 
-- [ ] T031 [P] [US3] Create CategoryBreakdown component in src/components/ui/CategoryBreakdown.tsx
-- [ ] T032 [P] [US3] Create LoadingSpinner component in src/components/ui/LoadingSpinner.tsx
-- [ ] T033 [US3] Create DashboardSummary component in src/components/ui/DashboardSummary.tsx
-- [ ] T034 [US3] Implement getExpenseSummary operation in src/server/services/summaryService.ts
-- [ ] T035 [US3] Implement monthly total calculation logic in summaryService
-- [ ] T036 [US3] Implement category breakdown calculation logic in summaryService
-- [ ] T037 [US3] Build dashboard page in app/(dashboard)/page.tsx
-- [ ] T038 [US3] Add recent expenses display (5 most recent) to dashboard
-- [ ] T039 [US3] Add navigation from dashboard to detailed views
-- [ ] T040 [US3] Optimize dashboard performance for large datasets
+- [x] T031 [P] [US3] Create CategoryBreakdown component in src/components/ui/CategoryBreakdown.tsx
+- [x] T032 [P] [US3] Create LoadingSpinner component in src/components/ui/LoadingSpinner.tsx
+- [x] T033 [US3] Create DashboardSummary component in src/components/ui/DashboardSummary.tsx
+- [x] T034 [US3] Implement getExpenseSummary operation in src/server/services/summaryService.ts
+- [x] T035 [US3] Implement monthly total calculation logic in summaryService
+- [x] T036 [US3] Implement category breakdown calculation logic in summaryService
+- [x] T037 [US3] Build dashboard page in app/(dashboard)/page.tsx
+- [x] T038 [US3] Add recent expenses display (5 most recent) to dashboard
+- [x] T039 [US3] Add navigation from dashboard to detailed views
+- [x] T040 [US3] Optimize dashboard performance for large datasets
 
 **Checkpoint**: At this point, User Stories 1, 2, AND 3 should all work independently
 
