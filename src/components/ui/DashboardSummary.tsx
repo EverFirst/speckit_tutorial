@@ -68,7 +68,7 @@ const DashboardSummary = memo(function DashboardSummary({
               </p>
             </div>
             <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-              <span className="text-2xl">?í∞</span>
+              <span className="text-2xl" aria-hidden="true">{'üí∏'}</span><span className="text-2xl" aria-hidden="true">{'üí∏'}</span>
             </div>
           </div>
         </div>
@@ -84,7 +84,7 @@ const DashboardSummary = memo(function DashboardSummary({
               </p>
             </div>
             <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-              <span className="text-2xl">?ìÖ</span>
+              <span className="text-2xl" aria-hidden="true">{'M'}</span>
             </div>
           </div>
         </div>
@@ -100,7 +100,7 @@ const DashboardSummary = memo(function DashboardSummary({
               </p>
             </div>
             <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-              <span className="text-2xl">?ìä</span>
+              <span className="text-2xl" aria-hidden="true">{'%'}</span>
             </div>
           </div>
         </div>
@@ -159,7 +159,7 @@ const DashboardSummary = memo(function DashboardSummary({
             </div>
           ) : (
             <div className="text-center py-8">
-              <span className="text-4xl mb-2 block">?ìù</span>
+              <span className="text-4xl mb-2 block" aria-hidden="true">{'>'}</span>
               <p className="text-gray-500 mb-2">No expenses yet</p>
               <p className="text-sm text-gray-400">
                 Add your first expense to get started
@@ -198,7 +198,7 @@ const DashboardSummary = memo(function DashboardSummary({
       {/* Empty State Call to Action */}
       {summary.expenseCount === 0 && (
         <div className="bg-blue-50 border border-blue-200 p-6 rounded-lg text-center">
-          <span className="text-4xl mb-3 block">&#128200;</span>
+          <span className="text-4xl mb-3 block" aria-hidden="true">??</span>
           <h4 className="text-lg font-semibold text-blue-900 mb-2">
             Ready to start tracking?
           </h4>
@@ -218,6 +218,13 @@ const DashboardSummary = memo(function DashboardSummary({
 });
 
 export default DashboardSummary;
+
+
+
+
+
+
+
 
 
 
