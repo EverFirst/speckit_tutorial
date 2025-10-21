@@ -1,7 +1,10 @@
 {
   "permissions": {
     "allow": [
-      "Bash(git rev-parse:*)"
+      "Bash(git rev-parse:*)",
+      "Bash(powershell:*)",
+      "Bash(npm run build:*)",
+      "Bash(timeout 10 npm run dev)"
     ],
     "deny": [],
     "ask": []

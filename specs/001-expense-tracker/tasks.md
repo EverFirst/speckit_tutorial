@@ -53,16 +53,16 @@
 
 ### Implementation for User Story 1
 
-- [ ] T013 [P] [US1] Create Expense model class in src/server/models/Expense.ts
-- [ ] T014 [P] [US1] Create AmountInput component in src/components/forms/AmountInput.tsx
-- [ ] T015 [P] [US1] Create DateInput component in src/components/forms/DateInput.tsx
-- [ ] T016 [P] [US1] Create CategorySelector component in src/components/forms/CategorySelector.tsx
-- [ ] T017 [US1] Create ExpenseForm component in src/components/forms/ExpenseForm.tsx
-- [ ] T018 [US1] Implement createExpense operation in src/server/services/expenseService.ts
-- [ ] T019 [US1] Create useExpenses hook in src/hooks/useExpenses.ts
-- [ ] T020 [US1] Build add expense page in app/expenses/add/page.tsx
-- [ ] T021 [US1] Add form validation and error handling to ExpenseForm
-- [ ] T022 [US1] Add success confirmation and navigation after expense creation
+- [x] T013 [P] [US1] Create Expense model class in src/server/models/Expense.ts
+- [x] T014 [P] [US1] Create AmountInput component in src/components/forms/AmountInput.tsx
+- [x] T015 [P] [US1] Create DateInput component in src/components/forms/DateInput.tsx
+- [x] T016 [P] [US1] Create CategorySelector component in src/components/forms/CategorySelector.tsx
+- [x] T017 [US1] Create ExpenseForm component in src/components/forms/ExpenseForm.tsx
+- [x] T018 [US1] Implement createExpense operation in src/server/services/expenseService.ts
+- [x] T019 [US1] Create useExpenses hook in src/hooks/useExpenses.ts
+- [x] T020 [US1] Build add expense page in app/expenses/add/page.tsx
+- [x] T021 [US1] Add form validation and error handling to ExpenseForm
+- [x] T022 [US1] Add success confirmation and navigation after expense creation
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
 

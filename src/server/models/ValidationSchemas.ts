@@ -97,13 +97,25 @@ export const UUIDSchema = z
   .uuid('Invalid ID format');
 
 /**
+ * Validation schema for raw form input (before transformation)
+ */
+export const ExpenseFormInputSchema = z.object({
+  amount: z.string().min(1, 'Amount is required'),
+  date: z.string().min(1, 'Date is required'),
+  category: z.union([ExpenseCategorySchema, z.literal('')]).refine(val => val !== '', { message: 'Please select a category' }),
+  description: z.string()
+});
+
+/**
  * Complete validation schema for expense form data
  * Used for form validation before creating/updating expenses
  */
 export const ExpenseFormDataSchema = z.object({
   amount: AmountSchema,
   date: DateSchema,
-  category: ExpenseCategorySchema,
+  category: z.union([ExpenseCategorySchema, z.literal('')])
+    .refine(val => val !== '', { message: 'Please select a category' })
+    .transform(val => val as ExpenseCategory),
   description: DescriptionSchema
 });
 
